@@ -1,3 +1,4 @@
+const API_BASE_URL = "http://localhost:3000/api/auth";
 const messageEl = document.getElementById("message");
 
 function showMessage(text, type) {
@@ -8,7 +9,7 @@ function showMessage(text, type) {
 // Handle Sign Up
 const signupForm = document.getElementById("signup-form");
 if (signupForm) {
-  signupForm.addEventListener("submit", (e) => {
+  signupForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     const userData = {
@@ -18,16 +19,25 @@ if (signupForm) {
       password: document.getElementById("password").value
     };
 
-    console.log("Signup Payload Ready:", userData);
-    showMessage("Signup form validated! Ready to connect to backend API.", "success");
-    signupForm.reset();
+    try {
+      const response = await axios.post(`${API_BASE_URL}/signup`, userData);
+      showMessage(response.data.message, "success");
+      signupForm.reset();
+
+      setTimeout(() => {
+        window.location.href = "login.html";
+      }, 1500);
+    } catch (error) {
+      const errMsg = error.response?.data?.message || "Signup failed. Please try again.";
+      showMessage(errMsg, "error");
+    }
   });
 }
 
 // Handle Login
 const loginForm = document.getElementById("login-form");
 if (loginForm) {
-  loginForm.addEventListener("submit", (e) => {
+  loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     const identifier = document.getElementById("identifier").value.trim();
@@ -41,13 +51,20 @@ if (loginForm) {
       return;
     }
 
-    const loginData = {
-      emailOrPhone: identifier,
-      password: password
-    };
+    try {
+      const response = await axios.post(`${API_BASE_URL}/login`, {
+        emailOrPhone: identifier,
+        password
+      });
 
-    console.log("Login Payload Ready:", loginData);
-    showMessage("Login form validated! Ready to connect to backend API.", "success");
-    loginForm.reset();
+      localStorage.setItem("token", response.data.token);
+      localStorage.setItem("user", JSON.stringify(response.data.user));
+
+      showMessage(response.data.message, "success");
+      loginForm.reset();
+    } catch (error) {
+      const errMsg = error.response?.data?.message || "Login failed. Please check your credentials.";
+      showMessage(errMsg, "error");
+    }
   });
 }
