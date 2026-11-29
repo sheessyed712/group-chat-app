@@ -66,19 +66,21 @@ function appendMessage({ text, sender, type, time }) {
   scrollToBottom();
 }
 
-// Load stored messages from MySQL on page load
+// Fetch all stored messages from the database on page load/refresh
 async function loadMessages() {
   try {
     const response = await axios.get(`${API_URL}/messages`, getAuthHeaders());
-    const messages = response.data.messages;
+    const messages = response.data.messages || [];
+
+    // Reset container while keeping the date divider
+    messagesContainer.innerHTML = `<div class="date-divider"><span>Today</span></div>`;
 
     messages.forEach((msg) => {
-      const senderId = msg.UserId ?? msg.userId;
-      const isMine = senderId === storedUser.id;
+      const isMine = msg.userId === storedUser.id;
 
       appendMessage({
         text: msg.message,
-        sender: msg.User?.name || "Unknown",
+        sender: msg.senderName,
         type: isMine ? "sent" : "received",
         time: formatTime(msg.createdAt)
       });
@@ -86,7 +88,8 @@ async function loadMessages() {
 
     if (messages.length > 0) {
       const lastMsg = messages[messages.length - 1];
-      sidebarPreviewEl.textContent = `${lastMsg.User?.name || "User"}: ${lastMsg.message}`;
+      const prefix = lastMsg.userId === storedUser.id ? "You" : lastMsg.senderName;
+      sidebarPreviewEl.textContent = `${prefix}: ${lastMsg.message}`;
     }
   } catch (error) {
     console.error("Error loading messages:", error);
@@ -98,7 +101,7 @@ async function loadMessages() {
   }
 }
 
-// Save new message to MySQL when sent
+// Send new message to backend API
 messageForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = messageInput.value.trim();
@@ -128,11 +131,12 @@ messageForm.addEventListener("submit", async (e) => {
   }
 });
 
-// Logout
+// Logout handler
 logoutBtn.addEventListener("click", () => {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
   window.location.href = "login.html";
 });
 
+// Fetch messages immediately when chat.html loads
 loadMessages();

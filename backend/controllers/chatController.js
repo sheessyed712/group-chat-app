@@ -13,7 +13,7 @@ export const sendMessage = async (req, res) => {
 
     const savedMessage = await Message.create({
       message: message.trim(),
-      UserId:userId
+      UserId: userId
     });
 
     res.status(201).json({
@@ -21,7 +21,7 @@ export const sendMessage = async (req, res) => {
       data: {
         id: savedMessage.id,
         message: savedMessage.message,
-        userId: savedMessage.userId,
+        userId: savedMessage.UserId,
         senderName: req.user.name,
         createdAt: savedMessage.createdAt
       }
@@ -35,7 +35,7 @@ export const sendMessage = async (req, res) => {
 // GET /api/chat/messages
 export const getMessages = async (req, res) => {
   try {
-    const messages = await Message.findAll({
+    const rawMessages = await Message.findAll({
       include: [
         {
           model: User,
@@ -45,7 +45,18 @@ export const getMessages = async (req, res) => {
       order: [["createdAt", "ASC"]]
     });
 
-    res.status(200).json({ messages });
+    const messages = rawMessages.map((msg) => ({
+      id: msg.id,
+      message: msg.message,
+      userId: msg.UserId,
+      senderName: msg.User ? msg.User.name : "Unknown",
+      createdAt: msg.createdAt
+    }));
+
+    res.status(200).json({
+      success: true,
+      messages
+    });
   } catch (error) {
     console.error("Get Messages Error:", error);
     res.status(500).json({ message: "Failed to fetch messages." });
