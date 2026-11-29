@@ -1,33 +1,45 @@
+const API_URL = "http://localhost:3000/api/chat";
+
 const messagesContainer = document.getElementById("messages-container");
 const messageForm = document.getElementById("message-form");
 const messageInput = document.getElementById("message-input");
 const currentUserNameEl = document.getElementById("current-user-name");
 const currentUserAvatarEl = document.getElementById("current-user-avatar");
+const sidebarPreviewEl = document.getElementById("sidebar-preview");
 const logoutBtn = document.getElementById("logout-btn");
-const groupItems = document.querySelectorAll(".group-item");
-const activeGroupNameEl = document.getElementById("active-group-name");
-const activeGroupAvatarEl = document.getElementById("active-group-avatar");
 
-// Load logged-in user info from localStorage (fallback to "Guest" if opened directly)
+// Verify user is logged in
+const token = localStorage.getItem("token");
 const storedUser = JSON.parse(localStorage.getItem("user"));
+
+if (!token || !storedUser) {
+  window.location.href = "login.html";
+}
+
 const userName = storedUser?.name || "You";
 currentUserNameEl.textContent = userName;
 currentUserAvatarEl.textContent = userName.charAt(0).toUpperCase();
 
-// Scroll chat container to bottom
+function getAuthHeaders() {
+  return {
+    headers: {
+      Authorization: token
+    }
+  };
+}
+
 function scrollToBottom() {
   messagesContainer.scrollTop = messagesContainer.scrollHeight;
 }
 
-// Format current time (e.g., "02:30 PM")
-function getCurrentTime() {
-  return new Date().toLocaleTimeString([], {
+function formatTime(isoString) {
+  const date = isoString ? new Date(isoString) : new Date();
+  return date.toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit"
   });
 }
 
-// Append a message bubble safely (prevents HTML injection)
 function appendMessage({ text, sender, type, time }) {
   const msgDiv = document.createElement("div");
   msgDiv.className = `message ${type}`;
@@ -45,7 +57,7 @@ function appendMessage({ text, sender, type, time }) {
 
   const timeSpan = document.createElement("span");
   timeSpan.className = "timestamp";
-  timeSpan.textContent = time || getCurrentTime();
+  timeSpan.textContent = time;
 
   msgDiv.appendChild(textP);
   msgDiv.appendChild(timeSpan);
@@ -54,48 +66,73 @@ function appendMessage({ text, sender, type, time }) {
   scrollToBottom();
 }
 
-// Handle sending a new message
-messageForm.addEventListener("submit", (e) => {
+// Load stored messages from MySQL on page load
+async function loadMessages() {
+  try {
+    const response = await axios.get(`${API_URL}/messages`, getAuthHeaders());
+    const messages = response.data.messages;
+
+    messages.forEach((msg) => {
+      const senderId = msg.UserId ?? msg.userId;
+      const isMine = senderId === storedUser.id;
+
+      appendMessage({
+        text: msg.message,
+        sender: msg.User?.name || "Unknown",
+        type: isMine ? "sent" : "received",
+        time: formatTime(msg.createdAt)
+      });
+    });
+
+    if (messages.length > 0) {
+      const lastMsg = messages[messages.length - 1];
+      sidebarPreviewEl.textContent = `${lastMsg.User?.name || "User"}: ${lastMsg.message}`;
+    }
+  } catch (error) {
+    console.error("Error loading messages:", error);
+    if (error.response?.status === 401) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      window.location.href = "login.html";
+    }
+  }
+}
+
+// Save new message to MySQL when sent
+messageForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = messageInput.value.trim();
   if (!text) return;
 
-  appendMessage({
-    text,
-    type: "sent",
-    time: getCurrentTime()
-  });
+  try {
+    const response = await axios.post(
+      `${API_URL}/messages`,
+      { message: text },
+      getAuthHeaders()
+    );
 
-  // Update active group's last message preview in sidebar
-  const activePreview = document.querySelector(".group-item.active .group-preview");
-  if (activePreview) {
-    activePreview.textContent = `You: ${text}`;
+    const saved = response.data.data;
+
+    appendMessage({
+      text: saved.message,
+      type: "sent",
+      time: formatTime(saved.createdAt)
+    });
+
+    sidebarPreviewEl.textContent = `You: ${saved.message}`;
+    messageInput.value = "";
+    messageInput.focus();
+  } catch (error) {
+    console.error("Failed to send message:", error);
+    alert(error.response?.data?.message || "Failed to send message.");
   }
-
-  messageInput.value = "";
-  messageInput.focus();
 });
 
-// Switch active group highlight in sidebar
-groupItems.forEach((item) => {
-  item.addEventListener("click", () => {
-    groupItems.forEach((el) => el.classList.remove("active"));
-    item.classList.add("active");
-
-    const groupName = item.querySelector(".group-name").textContent;
-    const avatarText = item.querySelector(".group-avatar").textContent;
-
-    activeGroupNameEl.textContent = groupName;
-    activeGroupAvatarEl.textContent = avatarText;
-  });
-});
-
-// Logout handler
+// Logout
 logoutBtn.addEventListener("click", () => {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
   window.location.href = "login.html";
 });
 
-// Ensure view starts scrolled to the latest message
-scrollToBottom();
+loadMessages();

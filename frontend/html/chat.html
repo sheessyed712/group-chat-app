@@ -8,7 +8,7 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- Left Sidebar: Groups & Online Members -->
+    <!-- Left Sidebar -->
     <aside class="sidebar">
       <div class="sidebar-header">
         <div class="user-profile">
@@ -18,24 +18,17 @@
             <span class="status-online">Online</span>
           </div>
         </div>
-        <button id="logout-btn" class="btn-logout" title="Log Out">Logout</button>
+        <button id="logout-btn" class="btn-logout">Logout</button>
       </div>
 
       <div class="sidebar-section">
         <h4>Groups</h4>
-        <ul class="group-list" id="group-list">
-          <li class="group-item active" data-group="General">
+        <ul class="group-list">
+          <li class="group-item active">
             <div class="group-avatar">#</div>
             <div class="group-info">
               <span class="group-name">General Chat</span>
-              <span class="group-preview">Welcome to the group!</span>
-            </div>
-          </li>
-          <li class="group-item" data-group="Project Team">
-            <div class="group-avatar">P</div>
-            <div class="group-info">
-              <span class="group-name">Project Team</span>
-              <span class="group-preview">Sprint planning at 4 PM</span>
+              <span class="group-preview" id="sidebar-preview">Tap to chat</span>
             </div>
           </li>
         </ul>
@@ -44,41 +37,22 @@
 
     <!-- Main Chat Area -->
     <main class="chat-main">
-      <!-- Chat Header -->
       <header class="chat-header">
         <div class="chat-header-info">
-          <div class="group-avatar" id="active-group-avatar">#</div>
+          <div class="group-avatar">#</div>
           <div>
-            <h3 id="active-group-name">General Chat</h3>
-            <p class="group-members" id="group-members">You, Alex, Priya, Rahul</p>
+            <h3>General Chat</h3>
+            <p class="group-members">Group Members</p>
           </div>
         </div>
       </header>
 
       <!-- Scrollable Messages Container -->
       <section class="messages-container" id="messages-container">
-        <!-- Sample Messages -->
         <div class="date-divider"><span>Today</span></div>
-
-        <div class="message received">
-          <span class="sender-name">Alex</span>
-          <p class="message-text">Hey everyone! Welcome to the new group chat app 👋</p>
-          <span class="timestamp">10:15 AM</span>
-        </div>
-
-        <div class="message received">
-          <span class="sender-name">Priya</span>
-          <p class="message-text">The UI looks super clean! Ready to wire up the real-time backend next.</p>
-          <span class="timestamp">10:17 AM</span>
-        </div>
-
-        <div class="message sent">
-          <p class="message-text">Thanks! Just testing out the message layout, timestamps, and auto-scroll.</p>
-          <span class="timestamp">10:18 AM</span>
-        </div>
       </section>
 
-      <!-- Message Input Footer -->
+      <!-- Bottom Input Box -->
       <footer class="chat-input-area">
         <form id="message-form" class="message-form">
           <input
@@ -94,6 +68,7 @@
     </main>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
   <script src="../js/chat.js"></script>
 </body>
 </html>

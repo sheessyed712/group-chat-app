@@ -14,12 +14,10 @@ body {
   overflow: hidden;
 }
 
-/* Main App Layout */
 .app-container {
   width: 100%;
   max-width: 1360px;
   height: 100vh;
-  max-height: 920px;
   background: #ffffff;
   display: flex;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
@@ -93,7 +91,6 @@ body {
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
 }
 
 .btn-logout:hover {
@@ -102,16 +99,10 @@ body {
   border-color: #fca5a5;
 }
 
-.sidebar-section {
-  flex: 1;
-  overflow-y: auto;
-}
-
 .sidebar-section h4 {
   padding: 14px 16px 8px;
   font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
   color: #667781;
 }
 
@@ -124,17 +115,8 @@ body {
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  cursor: pointer;
-  border-bottom: 1px solid #f5f6f6;
-  transition: background-color 0.15s;
-}
-
-.group-item:hover {
-  background-color: #f5f6f6;
-}
-
-.group-item.active {
   background-color: #f0f2f5;
+  border-bottom: 1px solid #e9edef;
 }
 
 .group-info {
@@ -191,7 +173,7 @@ body {
   color: #667781;
 }
 
-/* Scrollable Message Feed */
+/* Scrollable Messages Area */
 .messages-container {
   flex: 1;
   padding: 20px 6%;
@@ -202,7 +184,6 @@ body {
   scroll-behavior: smooth;
 }
 
-/* Custom Scrollbar */
 .messages-container::-webkit-scrollbar {
   width: 6px;
 }
@@ -231,7 +212,6 @@ body {
   max-width: 68%;
   padding: 8px 12px 6px;
   border-radius: 8px;
-  position: relative;
   display: flex;
   flex-direction: column;
   box-shadow: 0 1px 1px rgba(11, 20, 26, 0.13);
@@ -270,7 +250,7 @@ body {
   margin-top: 4px;
 }
 
-/* Bottom Message Box */
+/* Input Footer */
 .chat-input-area {
   padding: 12px 16px;
   background-color: #f0f2f5;
@@ -289,7 +269,6 @@ body {
   border-radius: 8px;
   font-size: 14.5px;
   background-color: #ffffff;
-  color: #111b21;
 }
 
 .message-form input:focus {
@@ -305,20 +284,15 @@ body {
   font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s;
 }
 
 .btn-send:hover {
   background-color: #008f6f;
 }
 
-/* Mobile Responsive */
 @media (max-width: 768px) {
   .sidebar {
     display: none;
-  }
-  .messages-container {
-    padding: 16px 4%;
   }
   .message {
     max-width: 82%;
