@@ -62,6 +62,9 @@ if (loginForm) {
 
       showMessage(response.data.message, "success");
       loginForm.reset();
+      setTimeout(()=>{
+        window.location.href="chat.html";
+      },1500)
     } catch (error) {
       const errMsg = error.response?.data?.message || "Login failed. Please check your credentials.";
       showMessage(errMsg, "error");
