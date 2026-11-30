@@ -16,15 +16,21 @@ export const sendMessage = async (req, res) => {
       UserId: userId
     });
 
+    const formattedMessage = {
+      id: savedMessage.id,
+      message: savedMessage.message,
+      userId: savedMessage.UserId,
+      senderName: req.user.name,
+      createdAt: savedMessage.createdAt
+    };
+
+    // Broadcast message live to all connected WebSocket clients
+    const io = req.app.get("io");
+    io.emit("new_message", formattedMessage);
+
     res.status(201).json({
       message: "Message sent successfully.",
-      data: {
-        id: savedMessage.id,
-        message: savedMessage.message,
-        userId: savedMessage.UserId,
-        senderName: req.user.name,
-        createdAt: savedMessage.createdAt
-      }
+      data: formattedMessage
     });
   } catch (error) {
     console.error("Send Message Error:", error);

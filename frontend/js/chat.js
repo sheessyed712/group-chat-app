@@ -1,4 +1,5 @@
 const API_URL = "http://localhost:3000/api/chat";
+const SOCKET_URL = "http://localhost:3000";
 
 const messagesContainer = document.getElementById("messages-container");
 const messageForm = document.getElementById("message-form");
@@ -19,6 +20,34 @@ if (!token || !storedUser) {
 const userName = storedUser?.name || "You";
 currentUserNameEl.textContent = userName;
 currentUserAvatarEl.textContent = userName.charAt(0).toUpperCase();
+
+// Initialize WebSocket connection via Socket.IO
+const socket = io(SOCKET_URL, {
+  auth: { token }
+});
+
+socket.on("connect", () => {
+  console.log("Connected to WebSocket server:", socket.id);
+});
+
+socket.on("connect_error", (err) => {
+  console.error("WebSocket connection error:", err.message);
+});
+
+// Listen for real-time messages from any user
+socket.on("new_message", (msg) => {
+  const isMine = msg.userId === storedUser.id;
+
+  appendMessage({
+    text: msg.message,
+    sender: msg.senderName,
+    type: isMine ? "sent" : "received",
+    time: formatTime(msg.createdAt)
+  });
+
+  const prefix = isMine ? "You" : msg.senderName;
+  sidebarPreviewEl.textContent = `${prefix}: ${msg.message}`;
+});
 
 function getAuthHeaders() {
   return {
@@ -66,13 +95,12 @@ function appendMessage({ text, sender, type, time }) {
   scrollToBottom();
 }
 
-// Fetch all stored messages from the database on page load/refresh
+// Fetch existing chat history on page load
 async function loadMessages() {
   try {
     const response = await axios.get(`${API_URL}/messages`, getAuthHeaders());
     const messages = response.data.messages || [];
 
-    // Reset container while keeping the date divider
     messagesContainer.innerHTML = `<div class="date-divider"><span>Today</span></div>`;
 
     messages.forEach((msg) => {
@@ -101,28 +129,19 @@ async function loadMessages() {
   }
 }
 
-// Send new message to backend API
+// Send message to backend API (Socket.IO broadcasts it back to update the UI)
 messageForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = messageInput.value.trim();
   if (!text) return;
 
   try {
-    const response = await axios.post(
+    await axios.post(
       `${API_URL}/messages`,
       { message: text },
       getAuthHeaders()
     );
 
-    const saved = response.data.data;
-
-    appendMessage({
-      text: saved.message,
-      type: "sent",
-      time: formatTime(saved.createdAt)
-    });
-
-    sidebarPreviewEl.textContent = `You: ${saved.message}`;
     messageInput.value = "";
     messageInput.focus();
   } catch (error) {
@@ -133,10 +152,11 @@ messageForm.addEventListener("submit", async (e) => {
 
 // Logout handler
 logoutBtn.addEventListener("click", () => {
+  socket.disconnect();
   localStorage.removeItem("token");
   localStorage.removeItem("user");
   window.location.href = "login.html";
 });
 
-// Fetch messages immediately when chat.html loads
+// Load initial history
 loadMessages();
