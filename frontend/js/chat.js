@@ -21,20 +21,20 @@ const userName = storedUser?.name || "You";
 currentUserNameEl.textContent = userName;
 currentUserAvatarEl.textContent = userName.charAt(0).toUpperCase();
 
-// Initialize WebSocket connection via Socket.IO
+// 1. Connect to Socket.IO server at localhost:3000
 const socket = io(SOCKET_URL, {
   auth: { token }
 });
 
 socket.on("connect", () => {
-  console.log("Connected to WebSocket server:", socket.id);
+  console.log("Connected to Socket.IO server:", socket.id);
 });
 
 socket.on("connect_error", (err) => {
-  console.error("WebSocket connection error:", err.message);
+  console.error("Socket.IO connection error:", err.message);
 });
 
-// Listen for real-time messages from any user
+// 2. Receive live messages pushed from the server
 socket.on("new_message", (msg) => {
   const isMine = msg.userId === storedUser.id;
 
@@ -95,7 +95,7 @@ function appendMessage({ text, sender, type, time }) {
   scrollToBottom();
 }
 
-// Fetch existing chat history on page load
+// Fetch stored messages on initial load
 async function loadMessages() {
   try {
     const response = await axios.get(`${API_URL}/messages`, getAuthHeaders());
@@ -129,13 +129,14 @@ async function loadMessages() {
   }
 }
 
-// Send message to backend API (Socket.IO broadcasts it back to update the UI)
+// 3. Emit message via Socket.IO (and persist via REST API)
 messageForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = messageInput.value.trim();
   if (!text) return;
 
   try {
+    // Save to DB via API (which also triggers io.emit("new_message") on the backend)
     await axios.post(
       `${API_URL}/messages`,
       { message: text },
@@ -150,7 +151,7 @@ messageForm.addEventListener("submit", async (e) => {
   }
 });
 
-// Logout handler
+// Disconnect socket cleanly on logout
 logoutBtn.addEventListener("click", () => {
   socket.disconnect();
   localStorage.removeItem("token");
@@ -158,5 +159,4 @@ logoutBtn.addEventListener("click", () => {
   window.location.href = "login.html";
 });
 
-// Load initial history
 loadMessages();
