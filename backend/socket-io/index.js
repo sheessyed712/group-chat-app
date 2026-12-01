@@ -1,7 +1,7 @@
 import { Server } from "socket.io";
 import { socketAuthMiddleware } from "./middleware.js";
 import { registerChatHandlers } from "./handlers/chat.js";
-
+import { registerPersonalChatHandlers } from "./handlers/personalChat.js";
 export const initSocketIO = (httpServer) => {
   const io = new Server(httpServer, {
     cors: {
@@ -17,6 +17,8 @@ export const initSocketIO = (httpServer) => {
   io.on("connection", (socket) => {
     console.log(`User connected: ${socket.user.name} (${socket.id})`);
     registerChatHandlers(io, socket);
+
+    registerPersonalChatHandlers(io, socket);
   });
 
   return io;
