@@ -15,20 +15,34 @@
           <div class="avatar" id="current-user-avatar">U</div>
           <div>
             <h3 id="current-user-name">User</h3>
-            <span class="status-online">Online</span>
+            <span class="status-online" id="current-user-email">Online</span>
           </div>
         </div>
         <button id="logout-btn" class="btn-logout">Logout</button>
       </div>
 
+      <!-- Email Search Box for Personal Chat -->
+      <div class="search-section">
+        <form id="search-user-form" class="search-form">
+          <input
+            type="email"
+            id="search-email-input"
+            placeholder="Enter user email to chat..."
+            required
+          />
+          <button type="submit" class="btn-join">Join</button>
+        </form>
+        <p id="search-error" class="search-error"></p>
+      </div>
+
       <div class="sidebar-section">
-        <h4>Groups</h4>
-        <ul class="group-list">
-          <li class="group-item active">
+        <h4>Rooms & Chats</h4>
+        <ul class="group-list" id="chat-list">
+          <li class="group-item active" id="general-chat-item">
             <div class="group-avatar">#</div>
             <div class="group-info">
               <span class="group-name">General Chat</span>
-              <span class="group-preview" id="sidebar-preview">Tap to chat</span>
+              <span class="group-preview" id="sidebar-preview">Public group room</span>
             </div>
           </li>
         </ul>
@@ -39,10 +53,10 @@
     <main class="chat-main">
       <header class="chat-header">
         <div class="chat-header-info">
-          <div class="group-avatar">#</div>
+          <div class="group-avatar" id="active-chat-avatar">#</div>
           <div>
-            <h3>General Chat</h3>
-            <p class="group-members">Group Members</p>
+            <h3 id="active-chat-name">General Chat</h3>
+            <p class="group-members" id="active-chat-subtitle">Public group room</p>
           </div>
         </div>
       </header>
@@ -69,7 +83,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-
   <script src="http://localhost:3000/socket.io/socket.io.js"></script>
   <script src="../js/chat.js"></script>
 </body>
