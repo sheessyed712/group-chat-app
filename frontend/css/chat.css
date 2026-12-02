@@ -364,3 +364,19 @@ body {
 .group-item.active {
   background-color: #f0f2f5;
 }
+
+
+
+.group-create-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.group-create-form input {
+  padding: 7px 10px;
+  border: 1px solid #d1d7db;
+  border-radius: 8px;
+  font-size: 13px;
+  background-color: #f0f2f5;
+}

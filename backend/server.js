@@ -10,6 +10,9 @@ import User from "./models/User.js";
 import Message from "./models/Message.js";
 import { initSocketIO } from "./socket-io/index.js";
 
+import Group from "./models/Group.js";
+
+import groupRoutes from "./routes/groupRoutes.js";
 dotenv.config();
 
 const app = express();
@@ -27,10 +30,17 @@ app.use(express.json());
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/chat", chatRoutes);
-
+app.use("/api/groups", groupRoutes);
 // Associations
 User.hasMany(Message);
 Message.belongsTo(User);
+
+Group.hasMany(Message);
+Message.belongsTo(Group);
+
+User.belongsToMany(Group, { through: "UserGroups" });
+Group.belongsToMany(User, { through: "UserGroups" });
+
 
 const PORT = process.env.PORT || 3000;
 

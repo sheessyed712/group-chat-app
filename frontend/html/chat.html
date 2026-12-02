@@ -46,6 +46,37 @@
             </div>
           </li>
         </ul>
+        <!-- Create Group Section -->
+      <div class="search-section">
+        <form id="create-group-form" class="group-create-form">
+          <input
+            type="text"
+            id="group-name-input"
+            placeholder="New group name..."
+            required
+          />
+          <input
+            type="text"
+            id="group-members-input"
+            placeholder="Member emails (comma-separated)..."
+          />
+          <button type="submit" class="btn-join">Create Group</button>
+        </form>
+      </div>
+
+      <!-- Direct Message Search Section -->
+      <div class="search-section">
+        <form id="search-user-form" class="search-form">
+          <input
+            type="email"
+            id="search-email-input"
+            placeholder="Enter user email for 1-to-1..."
+            required
+          />
+          <button type="submit" class="btn-join">Join</button>
+        </form>
+        <p id="search-error" class="search-error"></p>
+      </div>
       </div>
     </aside>
 

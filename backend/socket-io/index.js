@@ -1,7 +1,8 @@
 import { Server } from "socket.io";
 import { socketAuthMiddleware } from "./middleware.js";
 import { registerChatHandlers } from "./handlers/chat.js";
-import { registerPersonalChatHandlers } from "./handlers/personalChat.js";
+import { registerGroupChatHandlers } from "./handlers/groupChat.js";
+
 export const initSocketIO = (httpServer) => {
   const io = new Server(httpServer, {
     cors: {
@@ -10,15 +11,13 @@ export const initSocketIO = (httpServer) => {
     }
   });
 
-  // Apply authentication middleware
   io.use(socketAuthMiddleware);
 
-  // Handle client connections
   io.on("connection", (socket) => {
     console.log(`User connected: ${socket.user.name} (${socket.id})`);
-    registerChatHandlers(io, socket);
 
-    registerPersonalChatHandlers(io, socket);
+    registerChatHandlers(io, socket);
+    registerGroupChatHandlers(io, socket);
   });
 
   return io;
