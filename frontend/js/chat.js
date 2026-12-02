@@ -28,6 +28,16 @@ if (!token || !storedUser) {
   window.location.href = "login.html";
 }
 
+const attachBtn = document.getElementById("attach-btn");
+const mediaInput = document.getElementById("media-input");
+
+attachBtn.addEventListener("click", () => mediaInput.click());
+mediaInput.addEventListener("change", () => {
+  if (mediaInput.files.length > 0) {
+    messageInput.placeholder = `Selected: ${mediaInput.files[0].name}`;
+  }
+});
+
 currentUserNameEl.textContent = storedUser.name;
 currentUserEmailEl.textContent = storedUser.email;
 currentUserAvatarEl.textContent = storedUser.name.charAt(0).toUpperCase();
@@ -84,7 +94,7 @@ function formatTime(isoString) {
   return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
-function appendMessage({ text, sender, type, time }) {
+function appendMessage({ text, mediaUrl, mediaType, sender, type, time }) {
   const msgDiv = document.createElement("div");
   msgDiv.className = `message ${type}`;
 
@@ -95,20 +105,46 @@ function appendMessage({ text, sender, type, time }) {
     msgDiv.appendChild(senderSpan);
   }
 
-  const textP = document.createElement("p");
-  textP.className = "message-text";
-  textP.textContent = text;
+  if (mediaUrl) {
+    if (mediaType && mediaType.startsWith("image/")) {
+      const img = document.createElement("img");
+      img.src = mediaUrl;
+      img.alt = text || "Shared image";
+      img.className = "chat-media-img";
+      msgDiv.appendChild(img);
+    } else if (mediaType && mediaType.startsWith("video/")) {
+      const video = document.createElement("video");
+      video.src = mediaUrl;
+      video.controls = true;
+      video.className = "chat-media-video";
+      msgDiv.appendChild(video);
+    } else {
+      const link = document.createElement("a");
+      link.href = mediaUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = "chat-media-file";
+      link.textContent = `📄 ${text || "Download File"}`;
+      msgDiv.appendChild(link);
+    }
+  }
+
+  if (text && (!mediaUrl || !mediaType || mediaType.startsWith("image/") || mediaType.startsWith("video/"))) {
+    const textP = document.createElement("p");
+    textP.className = "message-text";
+    textP.textContent = text;
+    msgDiv.appendChild(textP);
+  }
 
   const timeSpan = document.createElement("span");
   timeSpan.className = "timestamp";
   timeSpan.textContent = time;
-
-  msgDiv.appendChild(textP);
   msgDiv.appendChild(timeSpan);
 
   messagesContainer.appendChild(msgDiv);
   scrollToBottom();
 }
+
 
 function setActiveChatItem(element) {
   document.querySelectorAll(".group-item").forEach((el) => el.classList.remove("active"));
@@ -318,8 +354,37 @@ async function loadGeneralMessages() {
 messageForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = messageInput.value.trim();
-  if (!text) return;
+  const selectedFile = mediaInput.files[0];
 
+  if (!text && !selectedFile) return;
+
+  // 1. Handle Media File Upload to S3
+  if (selectedFile) {
+    const formData = new FormData();
+    formData.append("media", selectedFile);
+    if (text) formData.append("caption", text);
+    if (currentRoomId) formData.append("roomId", currentRoomId);
+    if (currentGroupId) formData.append("groupId", currentGroupId);
+
+    try {
+      await axios.post(`${API_BASE}/chat/upload`, formData, {
+        headers: {
+          Authorization: token,
+          "Content-Type": "multipart/form-data"
+        }
+      });
+
+      mediaInput.value = "";
+      messageInput.value = "";
+      messageInput.placeholder = "Type a message...";
+    } catch (error) {
+      console.error("Media upload failed:", error);
+      alert(error.response?.data?.message || "Failed to upload media.");
+    }
+    return;
+  }
+
+  // 2. Existing Text-Only Message Logic
   if (currentRoomId) {
     socket.emit(
       "send_room_message",
@@ -328,8 +393,6 @@ messageForm.addEventListener("submit", async (e) => {
         if (ack?.status === "ok") {
           messageInput.value = "";
           messageInput.focus();
-        } else {
-          alert(ack?.message || "Failed to send message.");
         }
       }
     );

@@ -45,7 +45,7 @@ Group.belongsToMany(User, { through: "UserGroups" });
 const PORT = process.env.PORT || 3000;
 
 sequelize
-  .sync()
+  .sync({alter:true})
   .then(() => {
     console.log("Database synced successfully.");
     server.listen(PORT, () => {

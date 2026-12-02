@@ -21,32 +21,7 @@
         <button id="logout-btn" class="btn-logout">Logout</button>
       </div>
 
-      <!-- Email Search Box for Personal Chat -->
-      <div class="search-section">
-        <form id="search-user-form" class="search-form">
-          <input
-            type="email"
-            id="search-email-input"
-            placeholder="Enter user email to chat..."
-            required
-          />
-          <button type="submit" class="btn-join">Join</button>
-        </form>
-        <p id="search-error" class="search-error"></p>
-      </div>
-
-      <div class="sidebar-section">
-        <h4>Rooms & Chats</h4>
-        <ul class="group-list" id="chat-list">
-          <li class="group-item active" id="general-chat-item">
-            <div class="group-avatar">#</div>
-            <div class="group-info">
-              <span class="group-name">General Chat</span>
-              <span class="group-preview" id="sidebar-preview">Public group room</span>
-            </div>
-          </li>
-        </ul>
-        <!-- Create Group Section -->
+      <!-- Create Group Section -->
       <div class="search-section">
         <form id="create-group-form" class="group-create-form">
           <input
@@ -77,6 +52,18 @@
         </form>
         <p id="search-error" class="search-error"></p>
       </div>
+
+      <div class="sidebar-section">
+        <h4>Rooms & Chats</h4>
+        <ul class="group-list" id="chat-list">
+          <li class="group-item active" id="general-chat-item">
+            <div class="group-avatar">#</div>
+            <div class="group-info">
+              <span class="group-name">General Chat</span>
+              <span class="group-preview" id="sidebar-preview">Public group room</span>
+            </div>
+          </li>
+        </ul>
       </div>
     </aside>
 
@@ -97,15 +84,18 @@
         <div class="date-divider"><span>Today</span></div>
       </section>
 
-      <!-- Bottom Input Box -->
+      <!-- Bottom Input Box with Media Attachment -->
       <footer class="chat-input-area">
         <form id="message-form" class="message-form">
+          <input type="file" id="media-input" hidden />
+          <button type="button" id="attach-btn" class="btn-attach" title="Attach file">
+            📎
+          </button>
           <input
             type="text"
             id="message-input"
             placeholder="Type a message..."
             autocomplete="off"
-            required
           />
           <button type="submit" class="btn-send">Send</button>
         </form>

@@ -380,3 +380,49 @@ body {
   font-size: 13px;
   background-color: #f0f2f5;
 }
+
+
+.btn-attach {
+  background: #f0f2f5;
+  border: 1px solid #d1d7db;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-attach:hover {
+  background: #e2e6ea;
+}
+
+.chat-media-img {
+  max-width: 240px;
+  max-height: 240px;
+  border-radius: 8px;
+  margin-top: 4px;
+  display: block;
+  object-fit: cover;
+}
+
+.chat-media-video {
+  max-width: 260px;
+  border-radius: 8px;
+  margin-top: 4px;
+  display: block;
+}
+
+.chat-media-file {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 6px;
+  color: #0b57d0;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+}

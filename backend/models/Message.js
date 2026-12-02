@@ -9,7 +9,18 @@ const Message = sequelize.define("Message", {
   },
   message: {
     type: DataTypes.TEXT,
-    allowNull: false
+    allowNull: true,
+    defaultValue: ""
+  },
+  mediaUrl: {
+    type: DataTypes.STRING,
+    allowNull: true,
+    defaultValue: null
+  },
+  mediaType: {
+    type: DataTypes.STRING,
+    allowNull: true,
+    defaultValue: null
   },
   GroupId: {
     type: DataTypes.INTEGER,
