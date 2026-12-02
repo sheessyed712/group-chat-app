@@ -84,12 +84,14 @@ export const getGroupMessages = async (req, res) => {
     });
 
     const messages = rawMessages.map((msg) => ({
-      id: msg.id,
-      message: msg.message,
-      userId: msg.UserId,
-      senderName: msg.User ? msg.User.name : "Unknown",
-      groupId: msg.GroupId,
-      createdAt: msg.createdAt
+    id: msg.id,
+    message: msg.message,
+    mediaUrl: msg.mediaUrl,
+    mediaType: msg.mediaType,
+    userId: msg.UserId,
+    senderName: msg.User ? msg.User.name : "Unknown",
+    groupId: msg.GroupId,
+    createdAt: msg.createdAt
     }));
 
     return res.status(200).json({ messages });
