@@ -111,7 +111,11 @@ function appendMessage({ text, sender, type, time }) {
 
 // Generate a deterministic, unique room ID from two user emails
 function createUniqueRoomId(email1, email2) {
-  const sortedEmails = [email1.trim().toLowerCase(), email2.trim().toLowerCase()].sort();
+  const sortedEmails = [
+    email1.trim().toLowerCase(),
+    email2.trim().toLowerCase()
+  ].sort();
+
   return `${sortedEmails[0]}_${sortedEmails[1]}`;
 }
 
@@ -165,7 +169,7 @@ function joinPrivateRoom(targetEmail, displayName) {
   setActiveChatItem(existingItem);
 }
 
-// Handle email search box submission
+// Handle email search box submission (verifies email in DB to prevent dummy emails)
 searchUserForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   searchErrorEl.textContent = "";
@@ -179,21 +183,20 @@ searchUserForm.addEventListener("submit", async (e) => {
   }
 
   try {
-    // Verify the searched email exists in the database
-    const response = await axios.get(`${API_BASE}/auth/users`, getAuthHeaders());
-    const users = response.data.users || [];
-    const matchedUser = users.find((u) => u.email.toLowerCase() === targetEmail);
+    // Verify the searched email exists in the database before joining room
+    const response = await axios.get(`${API_BASE}/auth/verify-email`, {
+      params: { email: targetEmail },
+      ...getAuthHeaders()
+    });
 
-    if (!matchedUser) {
-      searchErrorEl.textContent = "No registered user found with that email.";
-      return;
-    }
+    const verifiedUser = response.data.user;
 
-    joinPrivateRoom(matchedUser.email, matchedUser.name);
+    joinPrivateRoom(verifiedUser.email, verifiedUser.name);
     searchEmailInput.value = "";
   } catch (error) {
     console.error("User lookup failed:", error);
-    searchErrorEl.textContent = "Error searching user. Please try again.";
+    searchErrorEl.textContent =
+      error.response?.data?.message || "No registered user found with that email.";
   }
 });
 

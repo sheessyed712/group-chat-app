@@ -86,3 +86,34 @@ export const login = async (req, res) => {
     res.status(500).json({ message: "Server error during login." });
   }
 };
+
+// GET /api/auth/verify-email?email=someone@example.com
+export const verifyUserByEmail = async (req, res) => {
+  try {
+    const { email } = req.query;
+
+    if (!email || !email.trim()) {
+      return res.status(400).json({ exists: false, message: "Email is required." });
+    }
+
+    const user = await User.findOne({
+      where: { email: email.trim().toLowerCase() },
+      attributes: ["id", "name", "email"]
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        exists: false,
+        message: "No registered user found with this email."
+      });
+    }
+
+    return res.status(200).json({
+      exists: true,
+      user
+    });
+  } catch (error) {
+    console.error("Verify Email Error:", error);
+    return res.status(500).json({ exists: false, message: "Server error verifying email." });
+  }
+};
