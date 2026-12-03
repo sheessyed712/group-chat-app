@@ -10,6 +10,9 @@ import User from "./models/User.js";
 import Message from "./models/Message.js";
 import { initSocketIO } from "./socket-io/index.js";
 
+
+import ArchivedChat from "./models/ArchivedChat.js";
+import { startArchiveCronJob } from "./jobs/archiveChatsJob.js";
 import Group from "./models/Group.js";
 
 import groupRoutes from "./routes/groupRoutes.js";
@@ -48,6 +51,7 @@ sequelize
   .sync({alter:true})
   .then(() => {
     console.log("Database synced successfully.");
+    startArchiveCronJob();
     server.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`);
     });
