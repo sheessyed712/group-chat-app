@@ -15,6 +15,10 @@ import ArchivedChat from "./models/ArchivedChat.js";
 import { startArchiveCronJob } from "./jobs/archiveChatsJob.js";
 import Group from "./models/Group.js";
 
+
+import aiRoutes from "./routes/aiRoutes.js";
+
+
 import groupRoutes from "./routes/groupRoutes.js";
 dotenv.config();
 
@@ -34,6 +38,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/groups", groupRoutes);
+app.use("/api/ai", aiRoutes);
 // Associations
 User.hasMany(Message);
 Message.belongsTo(User);

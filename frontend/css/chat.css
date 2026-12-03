@@ -426,3 +426,43 @@ body {
   font-size: 13px;
   font-weight: 500;
 }
+
+
+
+.chat-input-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-suggestions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 0;
+}
+
+.ai-chip {
+  background-color: #e7f3ff;
+  color: #0b57d0;
+  border: 1px solid #c2dbff;
+  border-radius: 16px;
+  padding: 5px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.ai-chip:hover {
+  background-color: #d0e4ff;
+}
+
+.ai-chip.smart-reply {
+  background-color: #e6f4ea;
+  color: #137333;
+  border-color: #ceead6;
+}
+
+.ai-chip.smart-reply:hover {
+  background-color: #ceead6;
+}

@@ -415,6 +415,95 @@ logoutBtn.addEventListener("click", () => {
   window.location.href = "login.html";
 });
 
+
+const aiSuggestionsBar = document.getElementById("ai-suggestions-bar");
+let typingDebounceTimer = null;
+
+function clearAiSuggestions() {
+  aiSuggestionsBar.innerHTML = "";
+}
+
+// Render predictive word/phrase pills (appends to current input text)
+function renderPredictiveChips(suggestions) {
+  clearAiSuggestions();
+  suggestions.forEach((phrase) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ai-chip";
+    btn.textContent = `+ ${phrase}`;
+    btn.addEventListener("click", () => {
+      const current = messageInput.value.trimEnd();
+      messageInput.value = current ? `${current} ${phrase} ` : `${phrase} `;
+      messageInput.focus();
+      clearAiSuggestions();
+    });
+    aiSuggestionsBar.appendChild(btn);
+  });
+}
+
+// Render smart-reply quick-select buttons (sends immediately on click)
+function renderSmartReplyChips(replies) {
+  clearAiSuggestions();
+  replies.forEach((replyText) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ai-chip smart-reply";
+    btn.textContent = replyText;
+    btn.addEventListener("click", () => {
+      messageInput.value = replyText;
+      clearAiSuggestions();
+      messageForm.dispatchEvent(new Event("submit"));
+    });
+    aiSuggestionsBar.appendChild(btn);
+  });
+}
+
+
+messageInput.addEventListener("input", () => {
+  clearTimeout(typingDebounceTimer);
+  const text = messageInput.value;
+
+  if (text.trim().length < 3) {
+    clearAiSuggestions();
+    return;
+  }
+
+  typingDebounceTimer = setTimeout(async () => {
+    try {
+      const res = await axios.post(
+        `${API_BASE}/ai/predict`,
+        { text },
+        getAuthHeaders()
+      );
+      if (messageInput.value === text && res.data.suggestions?.length > 0) {
+        renderPredictiveChips(res.data.suggestions);
+      }
+    } catch (err) {
+      console.error("Predict error:", err);
+    }
+  }, 500);
+});
+
+
+// Fetch AI smart replies when receiving a text message from someone else
+if (!isMine && msg.message && !msg.mediaUrl) {
+  axios
+    .post(
+      `${API_BASE}/ai/smart-replies`,
+      { incomingMessage: msg.message },
+      getAuthHeaders()
+    )
+    .then((res) => {
+      if (res.data.replies?.length > 0) {
+        renderSmartReplyChips(res.data.replies);
+      }
+    })
+    .catch((err) => console.error("Smart reply error:", err));
+}
+
+
+
+
 // Initial load
 loadGeneralMessages();
 loadUserGroups();
